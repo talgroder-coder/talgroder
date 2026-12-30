@@ -54,4 +54,4 @@ function show(k,s){if(!A[k])k='ads';const a=A[k],x=a[a.length-1];document.queryS
 $('nav').innerHTML=Object.keys(A).map(k=>`<button data-k="${k}">${A[k][0]}</button>`).join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.k);const n=document.querySelector('nav'),y=document.querySelector('.hero').offsetHeight;if(scrollY>y||matchMedia('(max-width:800px)').matches)scrollTo({top:y,behavior:quiet?'auto':'smooth'});try{history.replaceState(null,'','#'+b.dataset.k)}catch(_){}};
 show(location.hash.slice(1)||'ads');
-}</script><script data-goatcounter="https://talgroder.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
+}</script><script defer src="/t.js"></script></body></html>

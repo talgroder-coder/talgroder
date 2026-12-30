@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Stats</title>
+<style>
+@font-face{font-family:FG;src:url(../harmony/fg.woff2);font-weight:400 700}@font-face{font-family:PP;src:url(../harmony/p400.woff2);font-weight:400}@font-face{font-family:PP;src:url(../harmony/p600.woff2);font-weight:600}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:#EEEDFF;color:#191C28;font:400 16px/1.45 PP,system-ui,sans-serif}
+h1,h2,.n{font-family:FG,system-ui,sans-serif;font-weight:700;margin:0}button,input{font:600 16px PP,system-ui,sans-serif;color:inherit}
+:focus-visible{outline:3px solid #191C28;outline-offset:2px}
+#gate{min-height:100vh;display:grid;place-items:center;background:#6560FD;padding:20px}form{background:#fff;border-radius:20px;padding:28px;width:min(380px,100%);display:grid;gap:14px}
+input{border:2px solid #191C28;border-radius:12px;padding:12px 14px;width:100%;text-transform:uppercase}input::placeholder{text-transform:none;font-weight:400;color:#5d6178}form button{background:#CFFF5E;border:0;border-radius:12px;padding:14px;cursor:pointer}
+#err{min-height:1.4em;margin:0;font-size:14px;color:#a3122b}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}header{background:#6560FD;color:#fff;padding:26px 0 74px}header .w{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}h1{font-size:32px}
+.seg{display:flex;gap:6px}.seg button{border:0;color:#191C28;background:#fff;border-radius:99px;padding:9px 16px;font-size:14px;cursor:pointer}.seg [aria-pressed=true]{background:#CFFF5E}
+.g{display:grid;gap:14px;margin-bottom:14px}.k{grid-template-columns:repeat(4,1fr);margin-top:-52px}.c{grid-template-columns:1fr 1fr}
+.b{background:#fff;border-radius:18px;padding:20px}.b.l{background:#CFFF5E}.n{font-size:52px;line-height:1.05;font-variant-numeric:tabular-nums}.s{font-size:14px;color:#4a4e63}.l .s{color:#191C28}
+h2{font-size:20px;margin-bottom:12px}.r{display:grid;grid-template-columns:minmax(0,11em) 1fr 2.5em;gap:12px;align-items:center;padding:5px 0;font-size:15px}.r i{height:12px;border-radius:6px;background:#EEEDFF;overflow:hidden}.r i b{display:block;height:100%;background:#6560FD;border-radius:6px}.r em{font:600 15px PP;text-align:right}
+.ch{display:flex;align-items:flex-end;gap:4px;height:150px}.ch div{flex:1;max-width:70px;margin:0 auto;background:#6560FD;border-radius:4px 4px 0 0;min-height:2px}.ax{display:flex;justify-content:space-between;margin-top:6px}
+table{width:100%;border-collapse:collapse}th{font:400 14px PP;color:#4a4e63;text-align:right}td{border-top:1px solid #dddcf5;padding:10px 0;text-align:right;font-weight:600}th:first-child,td:first-child{text-align:left}
+footer{padding:6px 0 40px;font-size:14px;color:#4a4e63}
+@media(max-width:760px){.k{grid-template-columns:1fr 1fr}.c{grid-template-columns:1fr}.n{font-size:42px}}
+</style></head><body>
+<div id="gate"><form id="f"><h1>My stats</h1><label for="c">Your private code</label><input id="c" autocomplete="off" spellcheck="false" placeholder="TG-…" required><button>Open</button><p id="err" role="alert"></p></form></div>
+<div id="app" hidden><header><div class="w"><h1>talgroder.com</h1><div class="seg" role="group" aria-label="Period"><button data-d="1" aria-pressed="true">Today</button><button data-d="7" aria-pressed="false">7 days</button><button data-d="30" aria-pressed="false">30 days</button></div></div></header>
+<main class="w"><div class="g k"><div class="b l"><div class="n" id="people">0</div><div>people</div><div class="s" id="ret"></div></div><div class="b"><div class="n" id="visits">0</div><div>visits</div><div class="s" id="last"></div></div><div class="b"><div class="n" id="live">0</div><div>here now</div><div class="s">in the last 5 minutes</div></div><div class="b"><div class="n" id="meet">0</div><div>“Let’s meet” clicks</div><div class="s">opened your WhatsApp</div></div></div>
+<div class="g"><section class="b"><h2 id="ct">Visits by hour</h2><div class="ch" id="chart" role="img"></div><div class="ax s" id="ax"></div></section></div>
+<div class="g c"><section class="b"><h2>Pages</h2><table><thead><tr><th>Page</th><th>People</th><th>Visits</th></tr></thead><tbody id="pages"></tbody></table></section><section class="b"><h2>Videos they played</h2><div id="plays"></div></section><section class="b"><h2>What they opened on the Harmony page</h2><div id="opens"></div></section><section class="b"><h2>Where they came from</h2><div id="sources"></div><h2 style="margin-top:20px">Device</h2><div id="devices"></div></section></div></main>
+<footer class="w"><p>Anonymous: it counts devices, not names. This browser is not counted. <span id="upd"></span></p></footer></div>
+<script>{
+const U='https://sphylbpcfxfiivzajpdu.supabase.co/rest/v1/rpc/tg_stats',K='sb_publishable_mPRJs91szPHamdVLkOXajw_n5Ud4f9J',$=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let code=get('tgCode'),d=1,n=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bars=(id,o)=>{const a=Object.entries(o||{}).sort((x,y)=>y[1]-x[1]).slice(0,12),m=Math.max(1,...a.map(x=>x[1]));$(id).innerHTML=a.map(([k,v])=>`<div class="r"><span>${esc(k)}</span><i><b style="width:${v/m*100}%"></b></i><em>${v}</em></div>`).join('')||'<p class="s" style="margin:0">Nothing yet</p>'};
+async function load(){const my=++n;let r,j;try{r=await fetch(U,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({code,days:d})});j=await r.json()}catch(e){if(my===n){$('err').textContent='No connection. Try again.';$('upd').textContent='No connection, trying again soon.'}return}
+if(my!==n)return;
+if(!r.ok){if(j.code==='28000'){put('tgCode',null);code=null;$('app').hidden=true;$('gate').hidden=false;$('err').textContent='That code is not right.'}else $('err').textContent=j.code==='PGRST202'?'The database part is not set up yet.':'Something went wrong. Try again.';return}
+put('tgCode',code);put('tgMe','1');$('gate').hidden=true;$('app').hidden=false;
+for(const k of['people','visits','live','meet'])$(k).textContent=j[k];
+$('ret').textContent=j.returning?j.returning+' came back from before':'all new';if(!j.people)$('ret').textContent='nobody yet';
+$('last').textContent=j.last?'last one '+new Date(j.last).toLocaleString('en-GB',{timeZone:'Asia/Jerusalem',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+$('pages').innerHTML=[['harmony','/harmony'],['home','Home page']].map(([k,t])=>{const p=(j.pages||{})[k]||{people:0,visits:0};return`<tr><td>${t}</td><td>${p.people}</td><td>${p.visits}</td></tr>`}).join('');
+for(const k of['plays','opens','sources','devices'])bars(k,j[k]);
+const c=j.chart||[],m=Math.max(1,...c.map(x=>x[1])),f=x=>d===1?String(x[0]).padStart(2,'0')+':00':x[0];$('ct').textContent=d===1?'Visits by hour':'Visits by day';$('chart').setAttribute('aria-label',c.filter(x=>x[1]).map(x=>f(x)+': '+x[1]).join(', ')||'No visits');
+$('chart').innerHTML=c.map(x=>`<div style="height:${x[1]/m*100}%;${x[1]?'':'background:#dddcf5'}" title="${f(x)}: ${x[1]}"></div>`).join('');$('ax').innerHTML=c.length?[c[0],c[c.length>>1],c[c.length-1]].map(x=>`<span>${f(x)}</span>`).join(''):'';
+$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'.'}
+$('f').onsubmit=e=>{e.preventDefault();$('err').textContent='';code=$('c').value.trim().toUpperCase();load()};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));load()});
+if(code)load();setInterval(()=>{if(code&&!$('app').hidden&&!document.hidden)load()},30000);
+}</script></body></html>
